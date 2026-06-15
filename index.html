@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎡 Algoritmus Szerencsekerék</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Nunito:wght@400;700;900&display=swap');
+
+  :root {
+    --bg: #0d0d1a;
+    --surface: #13132a;
+    --surface2: #1a1a35;
+    --border: #2a2a55;
+    --text: #e8e8ff;
+    --muted: #7878aa;
+    --pointer: #ff4757;
+    --spin-btn: #f7b731;
+    --spin-btn-hover: #ffd43b;
+    --code-bg: #0a0a1a;
+    --cat1: #4cc9f0;
+    --cat2: #4361ee;
+    --cat3: #7209b7;
+    --cat4: #f72585;
+    --cat5: #fb5607;
+    --cat6: #2dc653;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 20% 50%, #1a0a3e22 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, #0a1a3e22 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  header h1 {
+    font-size: 2.4rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #4cc9f0, #f72585, #f7b731);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* Mode Toggle */
+  .mode-section {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 28px;
+  }
+
+  .mode-toggle {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .mode-btn {
+    padding: 8px 24px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: all 0.2s;
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .mode-btn.active {
+    background: linear-gradient(135deg, #4cc9f0, #4361ee);
+    color: white;
+    box-shadow: 0 2px 12px #4cc9f055;
+  }
+
+  /* Main layout */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 32px;
+    align-items: start;
+  }
+
+  @media (max-width: 850px) {
+    .main-layout { grid-template-columns: 1fr; }
+  }
+
+  /* Wheel Section */
+  .wheel-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .wheel-wrapper {
+    position: relative;
+    width: 460px;
+    height: 460px;
+    max-width: 100%;
+  }
+
+  #wheel-canvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    filter: drop-shadow(0 0 30px #4cc9f033) drop-shadow(0 0 60px #f7258522);
+  }
+
+  /* Pointer */
+  .pointer {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 16px solid transparent;
+    border-right: 16px solid transparent;
+    border-top: 36px solid var(--pointer);
+    filter: drop-shadow(0 0 8px var(--pointer));
+    z-index: 10;
+  }
+
+  .pointer::after {
+    content: '';
+    position: absolute;
+    top: -42px;
+    left: -20px;
+    width: 40px;
+    height: 12px;
+    background: var(--pointer);
+    border-radius: 6px;
+  }
+
+  /* Center hub */
+  .hub {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #2a2a55, #0d0d1a);
+    border: 3px solid var(--border);
+    box-shadow: 0 0 20px #00000088, inset 0 0 10px #ffffff08;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    cursor: pointer;
+  }
+
+  /* Spin button */
+  .spin-btn {
+    padding: 16px 48px;
+    font-size: 1.3rem;
+    font-weight: 900;
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #f7b731, #f7932a);
+    color: #1a0a00;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px #f7b73155, 0 2px 0 #c48a1a;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .spin-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 30px #f7b73177, 0 4px 0 #c48a1a;
+    background: linear-gradient(135deg, #ffd43b, #f7a62a);
+  }
+
+  .spin-btn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 2px 10px #f7b73155, 0 1px 0 #c48a1a;
+  }
+
+  .spin-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Right Panel */
+  .right-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Result Card */
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+    transition: all 0.3s;
+  }
+
+  .result-card.has-result {
+    border-color: var(--cat1);
+    box-shadow: 0 0 20px #4cc9f022;
+  }
+
+  .result-placeholder {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .result-category {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 3px 12px;
+    border-radius: 50px;
+  }
+
+  .result-name {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: white;
+    line-height: 1.2;
+  }
+
+  .result-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .show-code-btn {
+    padding: 12px 28px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'Nunito', sans-serif;
+    background: transparent;
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+  }
+
+  .show-code-btn:hover {
+    border-color: var(--cat1);
+    color: var(--cat1);
+    box-shadow: 0 0 12px #4cc9f022;
+  }
+
+  /* Legend */
+  .legend {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+
+  .legend h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .legend-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 8px;
+    transition: background 0.15s;
+  }
+
+  .legend-item:hover { background: var(--surface2); }
+
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .legend-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  .legend-count {
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 2px 8px;
+    border-radius: 50px;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: #00000099;
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 700px;
+    max-height: 85vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px #00000088;
+    transform: translateY(20px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal {
+    transform: translateY(0);
+  }
+
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .modal-title-area { flex: 1; }
+
+  .modal-category {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  .modal-title {
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: white;
+  }
+
+  .modal-close {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .modal-close:hover {
+    background: var(--surface2);
+    color: white;
+    border-color: var(--text);
+  }
+
+  .modal-tabs {
+    padding: 12px 24px 0;
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .tab-btn {
+    padding: 8px 20px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+  }
+
+  .tab-btn.active {
+    color: var(--cat1);
+    border-bottom-color: var(--cat1);
+  }
+
+  .modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+  }
+
+  .modal-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-radius: 10px;
+    border-left: 3px solid var(--cat1);
+  }
+
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .code-header {
+    padding: 10px 16px;
+    background: #ffffff08;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .code-lang {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+
+  .copy-btn {
+    padding: 4px 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover {
+    border-color: var(--cat1);
+    color: var(--cat1);
+  }
+
+  .copy-btn.copied {
+    border-color: #2dc653;
+    color: #2dc653;
+  }
+
+  pre {
+    padding: 20px;
+    overflow-x: auto;
+    margin: 0;
+  }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: #c9d1d9;
+    white-space: pre;
+  }
+
+  /* Keyword highlighting */
+  .kw { color: #ff79c6; }
+  .fn { color: #50fa7b; }
+  .cm { color: #6272a4; font-style: italic; }
+  .num { color: #bd93f9; }
+  .str { color: #f1fa8c; }
+  .op { color: #ff79c6; }
+  .type { color: #8be9fd; }
+  .pseudo-kw { color: #4cc9f0; font-weight: bold; }
+  .pseudo-fn { color: #f7b731; }
+  .pseudo-cm { color: #6272a4; font-style: italic; }
+  .pseudo-var { color: #e8e8ff; }
+  .pseudo-op { color: #f72585; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* Confetti */
+  .confetti {
+    position: fixed;
+    top: -10px;
+    width: 10px; height: 10px;
+    pointer-events: none;
+    z-index: 999;
+    animation: fall linear forwards;
+  }
+
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* History */
+  .history {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 20px;
+  }
+
+  .history h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+
+  .history-item {
+    font-size: 0.82rem;
+    padding: 5px 10px;
+    background: var(--surface2);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .history-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .history-num {
+    color: var(--muted);
+    font-size: 0.75rem;
+    min-width: 18px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🎡 Algoritmus Szerencsekerék</h1>
+    <p>Pörgess, tanuld meg az algoritmust, majd pörgess újra!</p>
+  </header>
+
+  <div class="mode-section">
+    <div class="mode-toggle">
+      <button class="mode-btn active" onclick="setMode('pseudo')" id="btn-pseudo">📋 Pszeudokód</button>
+      <button class="mode-btn" onclick="setMode('cpp')" id="btn-cpp">⚡ C++ kód</button>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <div class="wheel-section">
+      <div class="wheel-wrapper" id="wheel-wrapper">
+        <canvas id="wheel-canvas" width="460" height="460"></canvas>
+        <div class="pointer"></div>
+        <div class="hub" onclick="spinWheel()" title="Pörgés!">🎲</div>
+      </div>
+      <button class="spin-btn" id="spin-btn" onclick="spinWheel()">🎲 Pörgés!</button>
+    </div>
+
+    <div class="right-panel">
+      <div class="result-card" id="result-card">
+        <div class="result-placeholder" id="result-placeholder">
+          🎡 Nyomd meg a <strong>Pörgés!</strong> gombot<br>
+          hogy kiderüljön melyik algoritmust<br>kell megtanulnod!
+        </div>
+        <div id="result-content" style="display:none; width:100%;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <span class="result-category" id="result-cat"></span>
+            <div class="result-name" id="result-name"></div>
+            <div class="result-desc" id="result-desc"></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="show-code-btn" id="show-code-btn" onclick="showModal()" style="display:none;">
+        📋 Képlet / Kód megtekintése
+      </button>
+
+      <div class="legend">
+        <h3>Kategóriák</h3>
+        <div class="legend-items" id="legend-items"></div>
+      </div>
+
+      <div class="history" id="history-section" style="display:none;">
+        <h3>📜 Előzmények</h3>
+        <div class="history-list" id="history-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-area">
+        <div class="modal-category" id="modal-cat"></div>
+        <div class="modal-title" id="modal-title"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-tabs" id="modal-tabs">
+      <button class="tab-btn active" onclick="switchTab('pseudo')" id="tab-pseudo">📋 Pszeudokód</button>
+      <button class="tab-btn" onclick="switchTab('cpp')" id="tab-cpp">⚡ C++ kód</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-desc" id="modal-desc"></div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang" id="code-lang-label">Pszeudokód</span>
+          <button class="copy-btn" id="copy-btn" onclick="copyCode()">📋 Másolás</button>
+        </div>
+        <pre><code id="modal-code"></code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA - All 30 algorithms with pseudocode and C++ code
+// ============================================================
+const CATEGORIES = [
+  { name: "Egyszerű PT",       color: "#4cc9f0", darkColor: "#1a4a6e" },
+  { name: "Összetett PT",      color: "#4361ee", darkColor: "#1a2a7e" },
+  { name: "Rendezések",        color: "#9d4edd", darkColor: "#3a1a6e" },
+  { name: "Rekurzió",          color: "#f72585", darkColor: "#6e1a45" },
+  { name: "Backtracking",      color: "#fb8500", darkColor: "#6e3a00" },
+  { name: "Oszd meg & Ur.",    color: "#2dc653", darkColor: "#0a5c22" },
+];
+
+const TOPICS = [
+  // ── Egyszerű Programozási Tételek ──────────────────────────
+  {
+    name: "Összegzés", cat: 0,
+    desc: "Sorozat összes elemének összegét számítja ki.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">Összegzés</span>(N, X, összeg):
+  <span class="pseudo-cm">{ Bemeneti adatok: az N elemű X sorozat }</span>
+  <span class="pseudo-cm">{ Kimeneti adat: összeg, az elemek összege }</span>
+  összeg <span class="pseudo-op">←</span> <span class="num">0</span>
+  <span class="pseudo-kw">Minden</span> i = <span class="num">1</span>, N <span class="pseudo-kw">végezd el:</span>
+    összeg <span class="pseudo-op">←</span> összeg + X[i]
+  <span class="pseudo-kw">vége(minden)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">int</span> <span class="fn">osszegzes</span>(<span class="type">int</span> n, <span class="type">int</span> x[]) {
+    <span class="type">int</span> sum = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i < n; i++) {
+        sum += x[i];
+    }
+    <span class="kw">return</span> sum;
+}
+
+<span class="cm">// Használat:</span>
+<span class="type">int</span> a[] = {<span class="num">3</span>, <span class="num">7</span>, <span class="num">2</span>, <span class="num">9</span>, <span class="num">1</span>};
+<span class="type">int</span> eredmeny = <span class="fn">osszegzes</span>(<span class="num">5</span>, a); <span class="cm">// → 22</span>`
+  },
+  {
+    name: "Megszámlálás", cat: 0,
+    desc: "Megszámolja, hány elem rendelkezik a T tulajdonsággal.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">Megszámlálás</span>(N, X, db):
+  <span class="pseudo-cm">{ Bemeneti adatok: az N elemű X sorozat }</span>
+  <span class="pseudo-cm">{ Kimeneti adat: db, a T tulajdonságú elemek száma }</span>
+  db <span class="pseudo-op">←</span> <span class="num">0</span>
+  <span class="pseudo-kw">Minden</span> i = <span class="num">1</span>, N <span class="pseudo-kw">végezd el:</span>
+    <span class="pseudo-kw">Ha</span> T(X[i]) <span class="pseudo-kw">akkor</span>
+      db <span class="pseudo-op">←</span> db + <span class="num">1</span>
+    <span class="pseudo-kw">vége(ha)</span>
+  <span class="pseudo-kw">vége(minden)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="cm">// Példa: páros számok megszámlálása</span>
+<span class="type">int</span> <span class="fn">megszamlal</span>(<span class="type">int</span> n, <span class="type">int</span> x[]) {
+    <span class="type">int</span> db = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i < n; i++) {
+        <span class="kw">if</span> (x[i] % <span class="num">2</span> == <span class="num">0</span>) <span class="cm">// T tulajdonság</span>
+            db++;
+    }
+    <span class="kw">return</span> db;
+}
+
+<span class="cm">// Használat:</span>
+<span class="type">int</span> a[] = {<span class="num">1</span>, <span class="num">4</span>, <span class="num">7</span>, <span class="num">2</span>, <span class="num">9</span>};
+<span class="type">int</span> db = <span class="fn">megszamlal</span>(<span class="num">5</span>, a); <span class="cm">// → 2 (4 és 2)</span>`
+  },
+  {
+    name: "Maximum keresés", cat: 0,
+    desc: "Megkeresi a sorozat legnagyobb elemét.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">Maximumkiválasztás</span>(N, X, max):
+  <span class="pseudo-cm">{ Bemeneti adatok: az N elemű X sorozat }</span>
+  <span class="pseudo-cm">{ Kimeneti adat: max, a legnagyobb elem értéke }</span>
+  max <span class="pseudo-op">←</span> X[<span class="num">1</span>]
+  <span class="pseudo-kw">Minden</span> i = <span class="num">2</span>, N <span class="pseudo-kw">végezd el:</span>
+    <span class="pseudo-kw">Ha</span> max < X[i] <span class="pseudo-kw">akkor</span>
+      max <span class="pseudo-op">←</span> X[i]
+    <span class="pseudo-kw">vége(ha)</span>
+  <span class="pseudo-kw">vége(minden)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">int</span> <span class="fn">maximum</span>(<span class="type">int</span> n, <span class="type">int</span> x[]) {
+    <span class="type">int</span> max = x[<span class="num">0</span>];
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">1</span>; i < n; i++) {
+        <span class="kw">if</span> (x[i] > max)
+            max = x[i];
+    }
+    <span class="kw">return</span> max;
+}
+
+<span class="cm">// Indexszel együtt:</span>
+<span class="type">int</span> <span class="fn">maximumIdx</span>(<span class="type">int</span> n, <span class="type">int</span> x[]) {
+    <span class="type">int</span> maxIdx = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">1</span>; i < n; i++)
+        <span class="kw">if</span> (x[i] > x[maxIdx]) maxIdx = i;
+    <span class="kw">return</span> maxIdx; <span class="cm">// index</span>
+}`
+  },
+  {
+    name: "Minimum keresés", cat: 0,
+    desc: "Megkeresi a sorozat legkisebb elemét.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">Minimumkiválasztás</span>(N, X, min):
+  <span class="pseudo-cm">{ Bemeneti adatok: az N elemű X sorozat }</span>
+  <span class="pseudo-cm">{ Kimeneti adat: min, a legkisebb elem értéke }</span>
+  min <span class="pseudo-op">←</span> X[<span class="num">1</span>]
+  <span class="pseudo-kw">Minden</span> i = <span class="num">2</span>, N <span class="pseudo-kw">végezd el:</span>
+    <span class="pseudo-kw">Ha</span> min > X[i] <span class="pseudo-kw">akkor</span>
+      min <span class="pseudo-op">←</span> X[i]
+    <span class="pseudo-kw">vége(ha)</span>
+  <span class="pseudo-kw">vége(minden)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">int</span> <span class="fn">minimum</span>(<span class="type">int</span> n, <span class="type">int</span> x[]) {
+    <span class="type">int</span> min = x[<span class="num">0</span>];
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">1</span>; i < n; i++) {
+        <span class="kw">if</span> (x[i] < min)
+            min = x[i];
+    }
+    <span class="kw">return</span> min;
+}`
+  },
+  {
+    name: "Lineáris keresés", cat: 0,
+    desc: "Megkeres egy adott tulajdonságú elemet a sorozatban (nem rendezett).",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">Keresés</span>(N, X, hely):
+  <span class="pseudo-cm">{ Kimeneti adat: hely (0 ha nincs) }</span>
+  i <span class="pseudo-op">←</span> <span class="num">1</span>
+  <span class="pseudo-kw">Amíg</span> i ≤ N <span class="pseudo-kw">és</span> <span class="pseudo-kw">nem</span> T(X[i]) <span class="pseudo-kw">végezd el:</span>
+    i <span class="pseudo-op">←</span> i + <span class="num">1</span>
+  <span class="pseudo-kw">vége(amíg)</span>
+  <span class="pseudo-kw">Ha</span> i ≤ N <span class="pseudo-kw">akkor</span>
+    hely <span class="pseudo-op">←</span> i
+  <span class="pseudo-kw">különben</span>
+    hely <span class="pseudo-op">←</span> <span class="num">0</span>  <span class="pseudo-cm">{ nem található }</span>
+  <span class="pseudo-kw">vége(ha)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="cm">// Visszaad: index (0-tól), -1 ha nincs</span>
+<span class="type">int</span> <span class="fn">linearisKeres</span>(<span class="type">int</span> n, <span class="type">int</span> x[], <span class="type">int</span> ertek) {
+    <span class="type">int</span> i = <span class="num">0</span>;
+    <span class="kw">while</span> (i < n && x[i] != ertek)
+        i++;
+    <span class="kw">if</span> (i < n) <span class="kw">return</span> i;
+    <span class="kw">return</span> <span class="num">-1</span>; <span class="cm">// nem található</span>
+}
+
+<span class="cm">// Sentinel (őrszem) verzió - gyorsabb:</span>
+<span class="type">int</span> <span class="fn">keresOrszemmel</span>(<span class="type">int</span> n, <span class="type">int</span> x[], <span class="type">int</span> v) {
+    x[n] = v; <span class="cm">// őrszem (n+1. hely kell!)</span>
+    <span class="type">int</span> i = <span class="num">0</span>;
+    <span class="kw">while</span> (x[i] != v) i++;
+    <span class="kw">return</span> (i < n) ? i : <span class="num">-1</span>;
+}`
+  },
+  {
+    name: "Kiválogatás", cat: 0,
+    desc: "Kiválogatja az összes T tulajdonságú elem indexét.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">Kiválogatás</span>(N, X, db, pozíciók):
+  <span class="pseudo-cm">{ Kimenet: db elemű pozíciók sorozat }</span>
+  db <span class="pseudo-op">←</span> <span class="num">0</span>
+  <span class="pseudo-kw">Minden</span> i = <span class="num">1</span>, N <span class="pseudo-kw">végezd el:</span>
+    <span class="pseudo-kw">Ha</span> T(X[i]) <span class="pseudo-kw">akkor</span>
+      db <span class="pseudo-op">←</span> db + <span class="num">1</span>
+      pozíciók[db] <span class="pseudo-op">←</span> i
+    <span class="pseudo-kw">vége(ha)</span>
+  <span class="pseudo-kw">vége(minden)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="cm">// Példa: pozitív elemek kiválogatása</span>
+<span class="type">int</span> <span class="fn">kivalogatas</span>(<span class="type">int</span> n, <span class="type">int</span> x[], <span class="type">int</span> poziciok[]) {
+    <span class="type">int</span> db = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i < n; i++) {
+        <span class="kw">if</span> (x[i] > <span class="num">0</span>) { <span class="cm">// T tulajdonság</span>
+            poziciok[db] = i;
+            db++;
+        }
+    }
+    <span class="kw">return</span> db; <span class="cm">// elemek száma</span>
+}`
+  },
+  {
+    name: "Minden max. helye", cat: 0,
+    desc: "Megkeresi az összes maximális elem pozícióját.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">MindenMaximum</span>(N, X, max, db, poz):
+  max <span class="pseudo-op">←</span> X[<span class="num">1</span>]; db <span class="pseudo-op">←</span> <span class="num">1</span>; poz[<span class="num">1</span>] <span class="pseudo-op">←</span> <span class="num">1</span>
+  <span class="pseudo-kw">Minden</span> i = <span class="num">2</span>, N <span class="pseudo-kw">végezd el:</span>
+    <span class="pseudo-kw">Ha</span> X[i] > max <span class="pseudo-kw">akkor</span>
+      max <span class="pseudo-op">←</span> X[i]; db <span class="pseudo-op">←</span> <span class="num">1</span>; poz[<span class="num">1</span>] <span class="pseudo-op">←</span> i
+    <span class="pseudo-kw">különben Ha</span> X[i] = max <span class="pseudo-kw">akkor</span>
+      db <span class="pseudo-op">←</span> db + <span class="num">1</span>; poz[db] <span class="pseudo-op">←</span> i
+    <span class="pseudo-kw">vége(ha)</span>
+  <span class="pseudo-kw">vége(minden)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">int</span> <span class="fn">mindenMax</span>(<span class="type">int</span> n, <span class="type">int</span> x[], <span class="type">int</span> poz[]) {
+    <span class="type">int</span> max = x[<span class="num">0</span>], db = <span class="num">1</span>;
+    poz[<span class="num">0</span>] = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">1</span>; i < n; i++) {
+        <span class="kw">if</span> (x[i] > max) {
+            max = x[i]; db = <span class="num">1</span>; poz[<span class="num">0</span>] = i;
+        } <span class="kw">else</span> <span class="kw">if</span> (x[i] == max) {
+            poz[db++] = i;
+        }
+    }
+    <span class="kw">return</span> db;
+}`
+  },
+
+  // ── Összetett Programozási Tételek ─────────────────────────
+  {
+    name: "Összefésülés", cat: 1,
+    desc: "Két rendezett sorozatból egyetlen rendezett sorozatot állít elő.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">Összefésülés</span>(N, X, M, Y, P, Z):
+  i <span class="pseudo-op">←</span> <span class="num">1</span>; j <span class="pseudo-op">←</span> <span class="num">1</span>; k <span class="pseudo-op">←</span> <span class="num">0</span>
+  <span class="pseudo-kw">Amíg</span> i ≤ N <span class="pseudo-kw">és</span> j ≤ M <span class="pseudo-kw">végezd el:</span>
+    k <span class="pseudo-op">←</span> k + <span class="num">1</span>
+    <span class="pseudo-kw">Ha</span> X[i] ≤ Y[j] <span class="pseudo-kw">akkor</span>
+      Z[k] <span class="pseudo-op">←</span> X[i]; i <span class="pseudo-op">←</span> i + <span class="num">1</span>
+    <span class="pseudo-kw">különben</span>
+      Z[k] <span class="pseudo-op">←</span> Y[j]; j <span class="pseudo-op">←</span> j + <span class="num">1</span>
+    <span class="pseudo-kw">vége(ha)</span>
+  <span class="pseudo-kw">vége(amíg)</span>
+  <span class="pseudo-cm">{ maradék elemek másolása }</span>
+  <span class="pseudo-kw">Amíg</span> i ≤ N: k<span class="pseudo-op">++</span>; Z[k]<span class="pseudo-op">←</span>X[i]; i<span class="pseudo-op">++</span>
+  <span class="pseudo-kw">Amíg</span> j ≤ M: k<span class="pseudo-op">++</span>; Z[k]<span class="pseudo-op">←</span>Y[j]; j<span class="pseudo-op">++</span>
+  P <span class="pseudo-op">←</span> k
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">int</span> <span class="fn">osszefesules</span>(<span class="type">int</span> n, <span class="type">int</span> x[], <span class="type">int</span> m,
+                    <span class="type">int</span> y[], <span class="type">int</span> z[]) {
+    <span class="type">int</span> i=<span class="num">0</span>, j=<span class="num">0</span>, k=<span class="num">0</span>;
+    <span class="kw">while</span> (i < n && j < m) {
+        <span class="kw">if</span> (x[i] <= y[j]) z[k++] = x[i++];
+        <span class="kw">else</span>              z[k++] = y[j++];
+    }
+    <span class="kw">while</span> (i < n) z[k++] = x[i++];
+    <span class="kw">while</span> (j < m) z[k++] = y[j++];
+    <span class="kw">return</span> k; <span class="cm">// Z mérete</span>
+}`
+  },
+  {
+    name: "Metszet", cat: 1,
+    desc: "Két rendezett sorozat közös elemeiből álló sorozatot állít elő.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">Metszet</span>(N, X, M, Y, K, Z):
+  i <span class="pseudo-op">←</span> <span class="num">1</span>; j <span class="pseudo-op">←</span> <span class="num">1</span>; k <span class="pseudo-op">←</span> <span class="num">0</span>
+  <span class="pseudo-kw">Amíg</span> i ≤ N <span class="pseudo-kw">és</span> j ≤ M <span class="pseudo-kw">végezd el:</span>
+    <span class="pseudo-kw">Ha</span> X[i] = Y[j] <span class="pseudo-kw">akkor</span>
+      k<span class="pseudo-op">++</span>; Z[k] <span class="pseudo-op">←</span> X[i]; i<span class="pseudo-op">++</span>; j<span class="pseudo-op">++</span>
+    <span class="pseudo-kw">különben Ha</span> X[i] < Y[j] <span class="pseudo-kw">akkor</span>
+      i<span class="pseudo-op">++</span>
+    <span class="pseudo-kw">különben</span>
+      j<span class="pseudo-op">++</span>
+    <span class="pseudo-kw">vége(ha)</span>
+  <span class="pseudo-kw">vége(amíg)</span>
+  K <span class="pseudo-op">←</span> k
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">int</span> <span class="fn">metszet</span>(<span class="type">int</span> n, <span class="type">int</span> x[], <span class="type">int</span> m,
+              <span class="type">int</span> y[], <span class="type">int</span> z[]) {
+    <span class="type">int</span> i=<span class="num">0</span>, j=<span class="num">0</span>, k=<span class="num">0</span>;
+    <span class="kw">while</span> (i < n && j < m) {
+        <span class="kw">if</span>      (x[i] == y[j]) { z[k++]=x[i++]; j++; }
+        <span class="kw">else if</span> (x[i] <  y[j]) { i++; }
+        <span class="kw">else</span>                    { j++; }
+    }
+    <span class="kw">return</span> k;
+}`
+  },
+  {
+    name: "Unió", cat: 1,
+    desc: "Két rendezett sorozat összes (egyszer szereplő) eleméből álló sorozat.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">Unió</span>(N, X, M, Y, K, Z):
+  i <span class="pseudo-op">←</span> <span class="num">1</span>; j <span class="pseudo-op">←</span> <span class="num">1</span>; k <span class="pseudo-op">←</span> <span class="num">0</span>
+  <span class="pseudo-kw">Amíg</span> i ≤ N <span class="pseudo-kw">és</span> j ≤ M <span class="pseudo-kw">végezd el:</span>
+    <span class="pseudo-kw">Ha</span> X[i] = Y[j] <span class="pseudo-kw">akkor</span>
+      k<span class="pseudo-op">++</span>; Z[k] <span class="pseudo-op">←</span> X[i]; i<span class="pseudo-op">++</span>; j<span class="pseudo-op">++</span>
+    <span class="pseudo-kw">különben Ha</span> X[i] < Y[j] <span class="pseudo-kw">akkor</span>
+      k<span class="pseudo-op">++</span>; Z[k] <span class="pseudo-op">←</span> X[i]; i<span class="pseudo-op">++</span>
+    <span class="pseudo-kw">különben</span>
+      k<span class="pseudo-op">++</span>; Z[k] <span class="pseudo-op">←</span> Y[j]; j<span class="pseudo-op">++</span>
+    <span class="pseudo-kw">vége(ha)</span>
+  <span class="pseudo-kw">vége(amíg)</span>
+  <span class="pseudo-cm">{ Maradék másolása }</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">int</span> <span class="fn">unio</span>(<span class="type">int</span> n, <span class="type">int</span> x[], <span class="type">int</span> m,
+           <span class="type">int</span> y[], <span class="type">int</span> z[]) {
+    <span class="type">int</span> i=<span class="num">0</span>, j=<span class="num">0</span>, k=<span class="num">0</span>;
+    <span class="kw">while</span> (i < n && j < m) {
+        <span class="kw">if</span>      (x[i] == y[j]) { z[k++]=x[i++]; j++; }
+        <span class="kw">else if</span> (x[i] <  y[j]) { z[k++]=x[i++]; }
+        <span class="kw">else</span>                    { z[k++]=y[j++]; }
+    }
+    <span class="kw">while</span> (i < n) z[k++]=x[i++];
+    <span class="kw">while</span> (j < m) z[k++]=y[j++];
+    <span class="kw">return</span> k;
+}`
+  },
+  {
+    name: "Különbség", cat: 1,
+    desc: "Azok az elemek, amelyek az első sorozatban vannak, de a másodikban nem.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">Különbség</span>(N, X, M, Y, K, Z):
+  <span class="pseudo-cm">{ X \\ Y: X elemei amelyek Y-ban nem szerepelnek }</span>
+  i <span class="pseudo-op">←</span> <span class="num">1</span>; j <span class="pseudo-op">←</span> <span class="num">1</span>; k <span class="pseudo-op">←</span> <span class="num">0</span>
+  <span class="pseudo-kw">Amíg</span> i ≤ N <span class="pseudo-kw">és</span> j ≤ M <span class="pseudo-kw">végezd el:</span>
+    <span class="pseudo-kw">Ha</span> X[i] < Y[j] <span class="pseudo-kw">akkor</span>
+      k<span class="pseudo-op">++</span>; Z[k] <span class="pseudo-op">←</span> X[i]; i<span class="pseudo-op">++</span>
+    <span class="pseudo-kw">különben Ha</span> X[i] = Y[j] <span class="pseudo-kw">akkor</span>
+      i<span class="pseudo-op">++</span>; j<span class="pseudo-op">++</span>
+    <span class="pseudo-kw">különben</span>
+      j<span class="pseudo-op">++</span>
+    <span class="pseudo-kw">vége(ha)</span>
+  <span class="pseudo-kw">vége(amíg)</span>
+  <span class="pseudo-kw">Amíg</span> i ≤ N: k<span class="pseudo-op">++</span>; Z[k]<span class="pseudo-op">←</span>X[i]; i<span class="pseudo-op">++</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">int</span> <span class="fn">kulonbseg</span>(<span class="type">int</span> n, <span class="type">int</span> x[], <span class="type">int</span> m,
+                <span class="type">int</span> y[], <span class="type">int</span> z[]) {
+    <span class="type">int</span> i=<span class="num">0</span>, j=<span class="num">0</span>, k=<span class="num">0</span>;
+    <span class="kw">while</span> (i < n && j < m) {
+        <span class="kw">if</span>      (x[i] < y[j])  { z[k++]=x[i++]; }
+        <span class="kw">else if</span> (x[i] == y[j]) { i++; j++; }
+        <span class="kw">else</span>                    { j++; }
+    }
+    <span class="kw">while</span> (i < n) z[k++]=x[i++];
+    <span class="kw">return</span> k;
+}`
+  },
+
+  // ── Rendezések ──────────────────────────────────────────────
+  {
+    name: "Egyszerű csere rendezés", cat: 2,
+    desc: "Minden elemet minden utána következő elemmel összehasonlít és felcseréli, ha kell. O(n²)",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">EgyszerűCsere</span>(N, A):
+  <span class="pseudo-kw">Minden</span> i = <span class="num">1</span>, N-<span class="num">1</span> <span class="pseudo-kw">végezd el:</span>
+    <span class="pseudo-kw">Minden</span> j = i+<span class="num">1</span>, N <span class="pseudo-kw">végezd el:</span>
+      <span class="pseudo-kw">Ha</span> A[i] > A[j] <span class="pseudo-kw">akkor</span>
+        <span class="pseudo-fn">Csere</span>(A[i], A[j])
+      <span class="pseudo-kw">vége(ha)</span>
+    <span class="pseudo-kw">vége(minden)</span>
+  <span class="pseudo-kw">vége(minden)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">void</span> <span class="fn">egyszeruCsere</span>(<span class="type">int</span> n, <span class="type">int</span> a[]) {
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i < n-<span class="num">1</span>; i++) {
+        <span class="kw">for</span> (<span class="type">int</span> j = i+<span class="num">1</span>; j < n; j++) {
+            <span class="kw">if</span> (a[i] > a[j])
+                swap(a[i], a[j]);
+        }
+    }
+}
+<span class="cm">// Bonyolultság: O(n²) | Stabil: NEM</span>`
+  },
+  {
+    name: "Minimumkiválasztásos", cat: 2,
+    desc: "Minden körben megkeresi a legkisebb elemet és a helyére teszi. O(n²)",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">MinKiválasztásos</span>(N, A):
+  <span class="pseudo-kw">Minden</span> i = <span class="num">1</span>, N-<span class="num">1</span> <span class="pseudo-kw">végezd el:</span>
+    minIdx <span class="pseudo-op">←</span> i
+    <span class="pseudo-kw">Minden</span> j = i+<span class="num">1</span>, N <span class="pseudo-kw">végezd el:</span>
+      <span class="pseudo-kw">Ha</span> A[j] < A[minIdx] <span class="pseudo-kw">akkor</span>
+        minIdx <span class="pseudo-op">←</span> j
+      <span class="pseudo-kw">vége(ha)</span>
+    <span class="pseudo-kw">vége(minden)</span>
+    <span class="pseudo-fn">Csere</span>(A[i], A[minIdx])
+  <span class="pseudo-kw">vége(minden)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">void</span> <span class="fn">minKivalasztasos</span>(<span class="type">int</span> n, <span class="type">int</span> a[]) {
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i < n-<span class="num">1</span>; i++) {
+        <span class="type">int</span> minIdx = i;
+        <span class="kw">for</span> (<span class="type">int</span> j = i+<span class="num">1</span>; j < n; j++)
+            <span class="kw">if</span> (a[j] < a[minIdx]) minIdx = j;
+        swap(a[i], a[minIdx]);
+    }
+}
+<span class="cm">// Bonyolultság: O(n²) | Stabil: NEM</span>`
+  },
+  {
+    name: "Buborékos rendezés", cat: 2,
+    desc: "Szomszédos elemeket hasonlít össze és cseréli fel. A nagy elemek 'felbuborékolnak'. O(n²)",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">Buborékrendezés</span>(N, A):
+  <span class="pseudo-kw">Ismételd</span>
+    rendben <span class="pseudo-op">←</span> igaz
+    <span class="pseudo-kw">Minden</span> i = <span class="num">1</span>, N-<span class="num">1</span> <span class="pseudo-kw">végezd el:</span>
+      <span class="pseudo-kw">Ha</span> A[i] > A[i+<span class="num">1</span>] <span class="pseudo-kw">akkor</span>
+        <span class="pseudo-fn">Csere</span>(A[i], A[i+<span class="num">1</span>])
+        rendben <span class="pseudo-op">←</span> hamis
+      <span class="pseudo-kw">vége(ha)</span>
+    <span class="pseudo-kw">vége(minden)</span>
+  <span class="pseudo-kw">ameddig</span> rendben = hamis
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">void</span> <span class="fn">buborekRendezes</span>(<span class="type">int</span> n, <span class="type">int</span> a[]) {
+    <span class="type">bool</span> rendben;
+    <span class="kw">do</span> {
+        rendben = <span class="kw">true</span>;
+        <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i < n-<span class="num">1</span>; i++) {
+            <span class="kw">if</span> (a[i] > a[i+<span class="num">1</span>]) {
+                swap(a[i], a[i+<span class="num">1</span>]);
+                rendben = <span class="kw">false</span>;
+            }
+        }
+    } <span class="kw">while</span> (!rendben);
+}
+<span class="cm">// Bonyolultság: O(n²) | Stabil: IGEN</span>`
+  },
+  {
+    name: "Beszúró rendezés", cat: 2,
+    desc: "Minden elemet a már rendezett részbe szúr be a megfelelő helyre. O(n²), kis n-re gyors.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">BeszúróRendezés</span>(N, A):
+  <span class="pseudo-kw">Minden</span> i = <span class="num">2</span>, N <span class="pseudo-kw">végezd el:</span>
+    x <span class="pseudo-op">←</span> A[i]
+    j <span class="pseudo-op">←</span> i - <span class="num">1</span>
+    <span class="pseudo-kw">Amíg</span> j ≥ <span class="num">1</span> <span class="pseudo-kw">és</span> A[j] > x <span class="pseudo-kw">végezd el:</span>
+      A[j+<span class="num">1</span>] <span class="pseudo-op">←</span> A[j]
+      j <span class="pseudo-op">←</span> j - <span class="num">1</span>
+    <span class="pseudo-kw">vége(amíg)</span>
+    A[j+<span class="num">1</span>] <span class="pseudo-op">←</span> x
+  <span class="pseudo-kw">vége(minden)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">void</span> <span class="fn">beszuroRendezes</span>(<span class="type">int</span> n, <span class="type">int</span> a[]) {
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">1</span>; i < n; i++) {
+        <span class="type">int</span> x = a[i];
+        <span class="type">int</span> j = i - <span class="num">1</span>;
+        <span class="kw">while</span> (j >= <span class="num">0</span> && a[j] > x) {
+            a[j+<span class="num">1</span>] = a[j];
+            j--;
+        }
+        a[j+<span class="num">1</span>] = x;
+    }
+}
+<span class="cm">// Bonyolultság: O(n²) | Stabil: IGEN</span>`
+  },
+  {
+    name: "Számlálva szétosztó", cat: 2,
+    desc: "Megszámlálja az egyes értékeket, majd az eredeti sorozatba visszaírja. O(n+k)",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">SzámlálvaRendezés</span>(N, A, k):
+  <span class="pseudo-cm">{ k = maximális érték }</span>
+  <span class="pseudo-kw">Minden</span> i = <span class="num">1</span>, k: segéd[i] <span class="pseudo-op">←</span> <span class="num">0</span>
+  <span class="pseudo-kw">Minden</span> j = <span class="num">1</span>, N:
+    segéd[A[j]] <span class="pseudo-op">←</span> segéd[A[j]] + <span class="num">1</span>
+  q <span class="pseudo-op">←</span> <span class="num">0</span>
+  <span class="pseudo-kw">Minden</span> i = <span class="num">1</span>, k <span class="pseudo-kw">végezd el:</span>
+    <span class="pseudo-kw">Minden</span> j = <span class="num">1</span>, segéd[i] <span class="pseudo-kw">végezd el:</span>
+      q<span class="pseudo-op">++</span>; A[q] <span class="pseudo-op">←</span> i
+    <span class="pseudo-kw">vége(minden)</span>
+  <span class="pseudo-kw">vége(minden)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">void</span> <span class="fn">szamlalvaRendez</span>(<span class="type">int</span> n, <span class="type">int</span> a[], <span class="type">int</span> k) {
+    vector&lt;<span class="type">int</span>&gt; segéd(k+<span class="num">1</span>, <span class="num">0</span>);
+    <span class="kw">for</span> (<span class="type">int</span> j = <span class="num">0</span>; j < n; j++) segéd[a[j]]++;
+    <span class="type">int</span> q = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">1</span>; i <= k; i++)
+        <span class="kw">for</span> (<span class="type">int</span> j = <span class="num">0</span>; j < segéd[i]; j++)
+            a[q++] = i;
+}
+<span class="cm">// Bonyolultság: O(n+k) | Stabil: IGEN</span>`
+  },
+  {
+    name: "Ládarendezés (Binsort)", cat: 2,
+    desc: "Az elemeket ládákba osztja szét, majd a ládákat összefűzi. O(n+k)",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">LádaRendezés</span>(N, A, k):
+  <span class="pseudo-cm">{ k intervallumba osztja az értékeket }</span>
+  <span class="pseudo-kw">Minden</span> i = <span class="num">0</span>, k-<span class="num">1</span>: ládák[i] <span class="pseudo-op">←</span> üres_lista
+  <span class="pseudo-kw">Minden</span> j = <span class="num">1</span>, N:
+    <span class="pseudo-fn">Beilleszt</span>(ládák[⌊A[j]·k⌋], A[j])
+  <span class="pseudo-kw">Minden</span> i = <span class="num">0</span>, k-<span class="num">1</span>:
+    <span class="pseudo-fn">Rendez</span>(ládák[i])
+  <span class="pseudo-fn">Összefűz</span>(ládák) <span class="pseudo-op">→</span> A
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="cm">// [0..1) értékű valós számokra</span>
+<span class="type">void</span> <span class="fn">ladaRendezes</span>(<span class="type">int</span> n, <span class="type">double</span> a[]) {
+    vector&lt;vector&lt;<span class="type">double</span>&gt;&gt; ladak(n);
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i < n; i++)
+        ladak[(<span class="type">int</span>)(n * a[i])].push_back(a[i]);
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i < n; i++)
+        sort(ladak[i].begin(), ladak[i].end());
+    <span class="type">int</span> idx = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i < n; i++)
+        <span class="kw">for</span> (<span class="type">double</span> v : ladak[i]) a[idx++] = v;
+}
+<span class="cm">// Átlag bonyolultság: O(n)</span>`
+  },
+  {
+    name: "Radixrendezés", cat: 2,
+    desc: "Számjegyenként rendez stabil rendezéssel, a legkisebb helyiértéktől. O(d·n)",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">RadixRendezés</span>(N, A, d):
+  <span class="pseudo-cm">{ d = számjegyek száma }</span>
+  <span class="pseudo-kw">Minden</span> pozíció = <span class="num">1</span>, d <span class="pseudo-kw">végezd el:</span>
+    <span class="pseudo-cm">{ Stabil rendezés a 'pozíció'-adik számjegy szerint }</span>
+    <span class="pseudo-fn">StabilRendezés</span>(A, N, pozíció)
+  <span class="pseudo-kw">vége(minden)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>
+
+<span class="pseudo-cm">{ Counting sort a segédalgoritmus }</span>`,
+    cpp: `<span class="type">void</span> <span class="fn">countingForRadix</span>(<span class="type">int</span> a[], <span class="type">int</span> n, <span class="type">int</span> exp) {
+    <span class="type">int</span> out[n], count[<span class="num">10</span>] = {};
+    <span class="kw">for</span> (<span class="type">int</span> i=<span class="num">0</span>; i<n; i++) count[(a[i]/exp)%<span class="num">10</span>]++;
+    <span class="kw">for</span> (<span class="type">int</span> i=<span class="num">1</span>; i<<span class="num">10</span>; i++) count[i]+=count[i-<span class="num">1</span>];
+    <span class="kw">for</span> (<span class="type">int</span> i=n-<span class="num">1</span>; i>=<span class="num">0</span>; i--)
+        out[--count[(a[i]/exp)%<span class="num">10</span>]] = a[i];
+    <span class="kw">for</span> (<span class="type">int</span> i=<span class="num">0</span>; i<n; i++) a[i]=out[i];
+}
+<span class="type">void</span> <span class="fn">radix</span>(<span class="type">int</span> a[], <span class="type">int</span> n) {
+    <span class="type">int</span> mx = *max_element(a,a+n);
+    <span class="kw">for</span> (<span class="type">int</span> e=<span class="num">1</span>; mx/e><span class="num">0</span>; e*=<span class="num">10</span>)
+        <span class="fn">countingForRadix</span>(a,n,e);
+}
+<span class="cm">// Bonyolultság: O(d·n)</span>`
+  },
+
+  // ── Rekurzió ────────────────────────────────────────────────
+  {
+    name: "Faktoriális", cat: 3,
+    desc: "n! = n × (n-1) × ... × 1 rekurzív kiszámítása.",
+    pseudo: `<span class="pseudo-fn">Függvény</span> <span class="pseudo-kw">Faktoriális</span>(n):
+  <span class="pseudo-kw">Ha</span> n = <span class="num">0</span> <span class="pseudo-kw">akkor</span>
+    <span class="pseudo-kw">Vissza:</span> <span class="num">1</span>      <span class="pseudo-cm">{ alaplépés }</span>
+  <span class="pseudo-kw">különben</span>
+    <span class="pseudo-kw">Vissza:</span> n * <span class="pseudo-fn">Faktoriális</span>(n - <span class="num">1</span>)
+  <span class="pseudo-kw">vége(ha)</span>
+<span class="pseudo-fn">Vége(függvény)</span>
+
+<span class="pseudo-cm">{ Példák: 0!=1, 1!=1, 5!=120, 10!=3628800 }</span>`,
+    cpp: `<span class="cm">// Rekurzív verzió</span>
+<span class="type">long long</span> <span class="fn">faktorial</span>(<span class="type">int</span> n) {
+    <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">1</span>;
+    <span class="kw">return</span> n * <span class="fn">faktorial</span>(n - <span class="num">1</span>);
+}
+
+<span class="cm">// Iteratív verzió (gyorsabb)</span>
+<span class="type">long long</span> <span class="fn">faktorialIter</span>(<span class="type">int</span> n) {
+    <span class="type">long long</span> f = <span class="num">1</span>;
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">2</span>; i <= n; i++) f *= i;
+    <span class="kw">return</span> f;
+}
+<span class="cm">// Hívás: faktorial(5) → 120</span>`
+  },
+  {
+    name: "Fibonacci", cat: 3,
+    desc: "F(n) = F(n-1) + F(n-2) sorozat n-edik elemének kiszámítása.",
+    pseudo: `<span class="pseudo-fn">Függvény</span> <span class="pseudo-kw">Fibonacci</span>(n):
+  <span class="pseudo-kw">Ha</span> n ≤ <span class="num">1</span> <span class="pseudo-kw">akkor</span>
+    <span class="pseudo-kw">Vissza:</span> n     <span class="pseudo-cm">{ alaplépés: F(0)=0, F(1)=1 }</span>
+  <span class="pseudo-kw">különben</span>
+    <span class="pseudo-kw">Vissza:</span> <span class="pseudo-fn">Fibonacci</span>(n-<span class="num">1</span>) + <span class="pseudo-fn">Fibonacci</span>(n-<span class="num">2</span>)
+  <span class="pseudo-kw">vége(ha)</span>
+<span class="pseudo-fn">Vége(függvény)</span>
+
+<span class="pseudo-cm">{ 0,1,1,2,3,5,8,13,21,34,... }</span>`,
+    cpp: `<span class="cm">// Rekurzív (exponenciális!)</span>
+<span class="type">int</span> <span class="fn">fib</span>(<span class="type">int</span> n) {
+    <span class="kw">if</span> (n <= <span class="num">1</span>) <span class="kw">return</span> n;
+    <span class="kw">return</span> <span class="fn">fib</span>(n-<span class="num">1</span>) + <span class="fn">fib</span>(n-<span class="num">2</span>);
+}
+
+<span class="cm">// Dinamikus programozással O(n):</span>
+<span class="type">int</span> <span class="fn">fibDP</span>(<span class="type">int</span> n) {
+    <span class="kw">if</span> (n <= <span class="num">1</span>) <span class="kw">return</span> n;
+    <span class="type">int</span> a=<span class="num">0</span>, b=<span class="num">1</span>, c;
+    <span class="kw">for</span> (<span class="type">int</span> i=<span class="num">2</span>; i<=n; i++) {
+        c = a+b; a = b; b = c;
+    }
+    <span class="kw">return</span> b;
+}
+<span class="cm">// fibDP(10) → 55</span>`
+  },
+  {
+    name: "Gyors hatványozás", cat: 3,
+    desc: "x^n kiszámítása O(log n) időben, felezéses módszerrel.",
+    pseudo: `<span class="pseudo-fn">Függvény</span> <span class="pseudo-kw">Hatvány</span>(x, n):
+  <span class="pseudo-kw">Ha</span> n = <span class="num">0</span> <span class="pseudo-kw">akkor</span>
+    <span class="pseudo-kw">Vissza:</span> <span class="num">1</span>
+  <span class="pseudo-kw">különben Ha</span> n páros <span class="pseudo-kw">akkor</span>
+    h <span class="pseudo-op">←</span> <span class="pseudo-fn">Hatvány</span>(x, n/<span class="num">2</span>)
+    <span class="pseudo-kw">Vissza:</span> h * h
+  <span class="pseudo-kw">különben</span>
+    <span class="pseudo-kw">Vissza:</span> x * <span class="pseudo-fn">Hatvány</span>(x, n-<span class="num">1</span>)
+  <span class="pseudo-kw">vége(ha)</span>
+<span class="pseudo-fn">Vége(függvény)</span>
+<span class="pseudo-cm">{ Bonyolultság: Θ(log n) }</span>`,
+    cpp: `<span class="type">long long</span> <span class="fn">hatvany</span>(<span class="type">long long</span> x, <span class="type">int</span> n) {
+    <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">1</span>;
+    <span class="kw">if</span> (n % <span class="num">2</span> == <span class="num">0</span>) {
+        <span class="type">long long</span> h = <span class="fn">hatvany</span>(x, n/<span class="num">2</span>);
+        <span class="kw">return</span> h * h;
+    }
+    <span class="kw">return</span> x * <span class="fn">hatvany</span>(x, n-<span class="num">1</span>);
+}
+
+<span class="cm">// Iteratív (szintén O(log n)):</span>
+<span class="type">long long</span> <span class="fn">hatvanyIter</span>(<span class="type">long long</span> x, <span class="type">int</span> n) {
+    <span class="type">long long</span> res = <span class="num">1</span>;
+    <span class="kw">while</span> (n > <span class="num">0</span>) {
+        <span class="kw">if</span> (n & <span class="num">1</span>) res *= x;
+        x *= x; n >>= <span class="num">1</span>;
+    }
+    <span class="kw">return</span> res;
+}
+<span class="cm">// hatvany(2,12) → 4096</span>`
+  },
+  {
+    name: "Hanoi tornyai", cat: 3,
+    desc: "N korong áthelyezése forrásból célba segédoszlop segítségével. O(2^n)",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">Hanoi</span>(n, forrás, cél, segéd):
+  <span class="pseudo-kw">Ha</span> n = <span class="num">1</span> <span class="pseudo-kw">akkor</span>
+    Ki: forrás → cél
+  <span class="pseudo-kw">különben</span>
+    <span class="pseudo-fn">Hanoi</span>(n-<span class="num">1</span>, forrás, segéd, cél)
+    Ki: forrás → cél
+    <span class="pseudo-fn">Hanoi</span>(n-<span class="num">1</span>, segéd, cél, forrás)
+  <span class="pseudo-kw">vége(ha)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>
+<span class="pseudo-cm">{ Mozgások száma: 2^n - 1 }</span>`,
+    cpp: `<span class="type">void</span> <span class="fn">hanoi</span>(<span class="type">int</span> n, <span class="type">char</span> forras, <span class="type">char</span> cel, 
+            <span class="type">char</span> seged) {
+    <span class="kw">if</span> (n == <span class="num">1</span>) {
+        cout << forras << <span class="str">" → "</span> << cel << endl;
+        <span class="kw">return</span>;
+    }
+    <span class="fn">hanoi</span>(n-<span class="num">1</span>, forras, seged, cel);
+    cout << forras << <span class="str">" → "</span> << cel << endl;
+    <span class="fn">hanoi</span>(n-<span class="num">1</span>, seged, cel, forras);
+}
+
+<span class="cm">// Hívás:</span>
+<span class="fn">hanoi</span>(<span class="num">3</span>, <span class="str">'A'</span>, <span class="str">'C'</span>, <span class="str">'B'</span>);
+<span class="cm">// 7 lépés (2³-1)</span>`
+  },
+  {
+    name: "Rekurzív összeg", cat: 3,
+    desc: "Sorozat összegének kiszámítása rekurzívan.",
+    pseudo: `<span class="pseudo-fn">Függvény</span> <span class="pseudo-kw">RekOsszeg</span>(X, i, N):
+  <span class="pseudo-kw">Ha</span> i > N <span class="pseudo-kw">akkor</span>
+    <span class="pseudo-kw">Vissza:</span> <span class="num">0</span>    <span class="pseudo-cm">{ alaplépés }</span>
+  <span class="pseudo-kw">különben</span>
+    <span class="pseudo-kw">Vissza:</span> X[i] + <span class="pseudo-fn">RekOsszeg</span>(X, i+<span class="num">1</span>, N)
+  <span class="pseudo-kw">vége(ha)</span>
+<span class="pseudo-fn">Vége(függvény)</span>
+
+<span class="pseudo-cm">{ Hívás: RekOsszeg(X, 1, N) }</span>`,
+    cpp: `<span class="type">int</span> <span class="fn">rekOsszeg</span>(<span class="type">int</span> x[], <span class="type">int</span> i, <span class="type">int</span> n) {
+    <span class="kw">if</span> (i >= n) <span class="kw">return</span> <span class="num">0</span>; <span class="cm">// alaplépés</span>
+    <span class="kw">return</span> x[i] + <span class="fn">rekOsszeg</span>(x, i+<span class="num">1</span>, n);
+}
+
+<span class="cm">// Hívás:</span>
+<span class="type">int</span> a[] = {<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>};
+<span class="type">int</span> s = <span class="fn">rekOsszeg</span>(a, <span class="num">0</span>, <span class="num">5</span>); <span class="cm">// → 15</span>
+
+<span class="cm">// Megjegyzés: mélység = N (stack overflow nagy N-re)</span>`
+  },
+
+  // ── Backtracking ────────────────────────────────────────────
+  {
+    name: "BT – Általános", cat: 4,
+    desc: "Visszalépéses keresés általános sémája.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">Backtracking</span>(a, k):
+  <span class="pseudo-kw">Ha</span> <span class="pseudo-fn">Megoldás</span>(k) <span class="pseudo-kw">akkor</span>
+    <span class="pseudo-fn">Kiír</span>(a)
+  <span class="pseudo-kw">különben</span>
+    <span class="pseudo-kw">Minden</span> i = <span class="num">1</span>, n <span class="pseudo-kw">végezd el:</span>
+      <span class="pseudo-kw">Ha</span> <span class="pseudo-fn">Megfelel</span>(a, k-<span class="num">1</span>, Mk[i]) <span class="pseudo-kw">akkor</span>
+        a[k] <span class="pseudo-op">←</span> Mk[i]
+        <span class="pseudo-fn">Backtracking</span>(a, k+<span class="num">1</span>)
+      <span class="pseudo-kw">vége(ha)</span>
+    <span class="pseudo-kw">vége(minden)</span>
+  <span class="pseudo-kw">vége(ha)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="cm">// Általános BT váz – M1..Mn halmazokból választ</span>
+<span class="type">void</span> <span class="fn">backtracking</span>(<span class="type">int</span> a[], <span class="type">int</span> k, <span class="type">int</span> n) {
+    <span class="kw">if</span> (<span class="fn">megoldas</span>(k, n)) {
+        <span class="fn">kiir</span>(a, n);
+        <span class="kw">return</span>;
+    }
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">1</span>; i <= n; i++) {
+        <span class="kw">if</span> (<span class="fn">megfelel</span>(a, k-<span class="num">1</span>, i)) {
+            a[k] = i;
+            <span class="fn">backtracking</span>(a, k+<span class="num">1</span>, n);
+        }
+    }
+}
+<span class="cm">// Hívás: backtracking(a, 1, n);</span>`
+  },
+  {
+    name: "BT – Permutációk", cat: 4,
+    desc: "1..n számok összes permutációjának előállítása backtracking módszerrel.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">Permutáció</span>(k, n, a):
+  <span class="pseudo-kw">Ha</span> k > n <span class="pseudo-kw">akkor</span>
+    <span class="pseudo-fn">Kiír</span>(a)
+  <span class="pseudo-kw">különben</span>
+    <span class="pseudo-kw">Minden</span> i = <span class="num">1</span>, n <span class="pseudo-kw">végezd el:</span>
+      <span class="pseudo-kw">Ha</span> i nincs a[<span class="num">1</span>..k-<span class="num">1</span>]-ben <span class="pseudo-kw">akkor</span>
+        a[k] <span class="pseudo-op">←</span> i
+        <span class="pseudo-fn">Permutáció</span>(k+<span class="num">1</span>, n, a)
+      <span class="pseudo-kw">vége(ha)</span>
+    <span class="pseudo-kw">vége(minden)</span>
+  <span class="pseudo-kw">vége(ha)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">bool</span> <span class="fn">hasznalt</span>(<span class="type">int</span> a[], <span class="type">int</span> k, <span class="type">int</span> v) {
+    <span class="kw">for</span> (<span class="type">int</span> i=<span class="num">1</span>; i<k; i++)
+        <span class="kw">if</span> (a[i]==v) <span class="kw">return</span> <span class="kw">true</span>;
+    <span class="kw">return</span> <span class="kw">false</span>;
+}
+<span class="type">void</span> <span class="fn">permutacio</span>(<span class="type">int</span> a[], <span class="type">int</span> k, <span class="type">int</span> n) {
+    <span class="kw">if</span> (k > n) { <span class="fn">kiir</span>(a,n); <span class="kw">return</span>; }
+    <span class="kw">for</span> (<span class="type">int</span> i=<span class="num">1</span>; i<=n; i++) {
+        <span class="kw">if</span> (!<span class="fn">hasznalt</span>(a, k, i)) {
+            a[k] = i;
+            <span class="fn">permutacio</span>(a, k+<span class="num">1</span>, n);
+        }
+    }
+}
+<span class="cm">// n=3: [1,2,3],[1,3,2],[2,1,3],...</span>`
+  },
+  {
+    name: "BT – N-Királynő", cat: 4,
+    desc: "N királynő elhelyezése N×N-es sakktáblán úgy, hogy ne üssék egymást.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">NKirálynő</span>(k, n, a):
+  <span class="pseudo-kw">Ha</span> k > n <span class="pseudo-kw">akkor</span>
+    <span class="pseudo-fn">Kiír</span>(a) <span class="pseudo-cm">{ megoldás }</span>
+  <span class="pseudo-kw">különben</span>
+    <span class="pseudo-kw">Minden</span> i = <span class="num">1</span>, n <span class="pseudo-kw">végezd el:</span>
+      <span class="pseudo-kw">Ha</span> <span class="pseudo-fn">Megfelel</span>(a, k, i) <span class="pseudo-kw">akkor</span>
+        a[k] <span class="pseudo-op">←</span> i
+        <span class="pseudo-fn">NKirálynő</span>(k+<span class="num">1</span>, n, a)
+      <span class="pseudo-kw">vége(ha)</span>
+    <span class="pseudo-kw">vége(minden)</span>
+  <span class="pseudo-kw">vége(ha)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="cm">// a[i] = királyné oszlopa az i-edik sorban</span>
+<span class="type">bool</span> <span class="fn">megfelel</span>(<span class="type">int</span> a[], <span class="type">int</span> k, <span class="type">int</span> v) {
+    <span class="kw">for</span> (<span class="type">int</span> i=<span class="num">1</span>; i<k; i++) {
+        <span class="kw">if</span> (a[i]==v || abs(a[i]-v)==abs(i-k))
+            <span class="kw">return</span> <span class="kw">false</span>; <span class="cm">// ütközés</span>
+    }
+    <span class="kw">return</span> <span class="kw">true</span>;
+}
+<span class="type">void</span> <span class="fn">nKiralynő</span>(<span class="type">int</span> a[], <span class="type">int</span> k, <span class="type">int</span> n) {
+    <span class="kw">if</span> (k > n) { <span class="fn">kiir</span>(a,n); <span class="kw">return</span>; }
+    <span class="kw">for</span> (<span class="type">int</span> i=<span class="num">1</span>; i<=n; i++) {
+        <span class="kw">if</span> (<span class="fn">megfelel</span>(a,k,i)) {
+            a[k]=i; <span class="fn">nKiralynő</span>(a,k+<span class="num">1</span>,n);
+        }
+    }
+}
+<span class="cm">// n=4: 2 megoldás; n=8: 92 megoldás</span>`
+  },
+  {
+    name: "BT – Részhalmazok", cat: 4,
+    desc: "Adott összegű részhalmazok megkeresése backtracking módszerrel.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">RészhalmazOsszeg</span>(a, k, összeg, cél, n):
+  <span class="pseudo-kw">Ha</span> összeg = cél <span class="pseudo-kw">akkor</span>
+    <span class="pseudo-fn">Kiír</span>(a, k) <span class="pseudo-cm">{ megoldás }</span>
+    <span class="pseudo-kw">Vissza</span>
+  <span class="pseudo-kw">Minden</span> i = k, n <span class="pseudo-kw">végezd el:</span>
+    <span class="pseudo-kw">Ha</span> összeg + X[i] ≤ cél <span class="pseudo-kw">akkor</span>
+      a[k] <span class="pseudo-op">←</span> X[i]
+      <span class="pseudo-fn">RészhalmazOsszeg</span>(a, k+<span class="num">1</span>, összeg+X[i], cél, n)
+    <span class="pseudo-kw">vége(ha)</span>
+  <span class="pseudo-kw">vége(minden)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">void</span> <span class="fn">reszhalmazOsszeg</span>(<span class="type">int</span> x[], <span class="type">int</span> n,
+    <span class="type">int</span> cel, <span class="type">int</span> aktualis, <span class="type">int</span> idx, vector&lt;<span class="type">int</span>&gt;&amp; cur) {
+    <span class="kw">if</span> (aktualis == cel) {
+        <span class="kw">for</span> (<span class="type">int</span> v : cur) cout << v << <span class="str">" "</span>;
+        cout << endl; <span class="kw">return</span>;
+    }
+    <span class="kw">for</span> (<span class="type">int</span> i=idx; i<n; i++) {
+        <span class="kw">if</span> (aktualis + x[i] <= cel) {
+            cur.push_back(x[i]);
+            <span class="fn">reszhalmazOsszeg</span>(x,n,cel,aktualis+x[i],i+<span class="num">1</span>,cur);
+            cur.pop_back();
+        }
+    }
+}`
+  },
+
+  // ── Oszd meg és Uralkodj ────────────────────────────────────
+  {
+    name: "Bináris keresés", cat: 5,
+    desc: "Rendezett sorozatban keres logaritmikus időben. O(log n)",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">BinárisKeresés</span>(N, X, x, hely):
+  bal <span class="pseudo-op">←</span> <span class="num">1</span>; jobb <span class="pseudo-op">←</span> N; hely <span class="pseudo-op">←</span> <span class="num">0</span>
+  <span class="pseudo-kw">Amíg</span> bal ≤ jobb <span class="pseudo-kw">és</span> hely = <span class="num">0</span> <span class="pseudo-kw">végezd el:</span>
+    közép <span class="pseudo-op">←</span> (bal + jobb) / <span class="num">2</span>
+    <span class="pseudo-kw">Ha</span> X[közép] = x <span class="pseudo-kw">akkor</span>
+      hely <span class="pseudo-op">←</span> közép
+    <span class="pseudo-kw">különben Ha</span> X[közép] < x <span class="pseudo-kw">akkor</span>
+      bal <span class="pseudo-op">←</span> közép + <span class="num">1</span>
+    <span class="pseudo-kw">különben</span>
+      jobb <span class="pseudo-op">←</span> közép - <span class="num">1</span>
+    <span class="pseudo-kw">vége(ha)</span>
+  <span class="pseudo-kw">vége(amíg)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="cm">// Iteratív – O(log n)</span>
+<span class="type">int</span> <span class="fn">binarisKeres</span>(<span class="type">int</span> x[], <span class="type">int</span> n, <span class="type">int</span> ertek) {
+    <span class="type">int</span> bal=<span class="num">0</span>, jobb=n-<span class="num">1</span>;
+    <span class="kw">while</span> (bal <= jobb) {
+        <span class="type">int</span> kozep = (bal+jobb) / <span class="num">2</span>;
+        <span class="kw">if</span>      (x[kozep] == ertek) <span class="kw">return</span> kozep;
+        <span class="kw">else if</span> (x[kozep] < ertek)  bal = kozep+<span class="num">1</span>;
+        <span class="kw">else</span>                         jobb = kozep-<span class="num">1</span>;
+    }
+    <span class="kw">return</span> -<span class="num">1</span>; <span class="cm">// nem található</span>
+}
+<span class="cm">// FONTOS: a tömb rendezett kell legyen!</span>`
+  },
+  {
+    name: "Összefésüléses rendezés", cat: 5,
+    desc: "Oszd meg és fésüld össze – stabil O(n log n) rendezés.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">MergeSort</span>(A, bal, jobb):
+  <span class="pseudo-kw">Ha</span> bal < jobb <span class="pseudo-kw">akkor</span>
+    közép <span class="pseudo-op">←</span> (bal + jobb) / <span class="num">2</span>
+    <span class="pseudo-fn">MergeSort</span>(A, bal, közép)
+    <span class="pseudo-fn">MergeSort</span>(A, közép+<span class="num">1</span>, jobb)
+    <span class="pseudo-fn">Összefésül</span>(A, bal, közép, jobb)
+  <span class="pseudo-kw">vége(ha)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>
+<span class="pseudo-cm">{ Hívás: MergeSort(A, 1, N) }</span>
+<span class="pseudo-cm">{ Bonyolultság: Θ(n log n) }</span>`,
+    cpp: `<span class="type">void</span> <span class="fn">merge</span>(<span class="type">int</span> a[], <span class="type">int</span> l, <span class="type">int</span> m, <span class="type">int</span> r) {
+    vector&lt;<span class="type">int</span>&gt; L(a+l,a+m+<span class="num">1</span>), R(a+m+<span class="num">1</span>,a+r+<span class="num">1</span>);
+    <span class="type">int</span> i=<span class="num">0</span>, j=<span class="num">0</span>, k=l;
+    <span class="kw">while</span>(i<L.size()&&j<R.size())
+        a[k++] = (L[i]<=R[j]) ? L[i++] : R[j++];
+    <span class="kw">while</span>(i<L.size()) a[k++]=L[i++];
+    <span class="kw">while</span>(j<R.size()) a[k++]=R[j++];
+}
+<span class="type">void</span> <span class="fn">mergeSort</span>(<span class="type">int</span> a[], <span class="type">int</span> l, <span class="type">int</span> r) {
+    <span class="kw">if</span> (l < r) {
+        <span class="type">int</span> m = (l+r)/<span class="num">2</span>;
+        <span class="fn">mergeSort</span>(a,l,m); <span class="fn">mergeSort</span>(a,m+<span class="num">1</span>,r);
+        <span class="fn">merge</span>(a,l,m,r);
+    }
+}
+<span class="cm">// Stabil | O(n log n) | O(n) memória</span>`
+  },
+  {
+    name: "Gyors rendezés (QS)", cat: 5,
+    desc: "Pivot elem körül szétválasztja a sorozatot. Átlagosan O(n log n).",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">QuickSort</span>(A, bal, jobb):
+  <span class="pseudo-kw">Ha</span> bal < jobb <span class="pseudo-kw">akkor</span>
+    pivot <span class="pseudo-op">←</span> <span class="pseudo-fn">Szétválaszt</span>(A, bal, jobb)
+    <span class="pseudo-fn">QuickSort</span>(A, bal, pivot-<span class="num">1</span>)
+    <span class="pseudo-fn">QuickSort</span>(A, pivot+<span class="num">1</span>, jobb)
+  <span class="pseudo-kw">vége(ha)</span>
+<span class="pseudo-fn">Vége(algoritmus)</span>
+
+<span class="pseudo-cm">{ Átlag: Θ(n log n) | Legrosszabb: O(n²) }</span>`,
+    cpp: `<span class="type">int</span> <span class="fn">partition</span>(<span class="type">int</span> a[], <span class="type">int</span> l, <span class="type">int</span> r) {
+    <span class="type">int</span> pivot = a[r], i = l-<span class="num">1</span>;
+    <span class="kw">for</span> (<span class="type">int</span> j=l; j<r; j++) {
+        <span class="kw">if</span> (a[j] <= pivot)
+            swap(a[++i], a[j]);
+    }
+    swap(a[i+<span class="num">1</span>], a[r]);
+    <span class="kw">return</span> i+<span class="num">1</span>;
+}
+<span class="type">void</span> <span class="fn">quickSort</span>(<span class="type">int</span> a[], <span class="type">int</span> l, <span class="type">int</span> r) {
+    <span class="kw">if</span> (l < r) {
+        <span class="type">int</span> p = <span class="fn">partition</span>(a, l, r);
+        <span class="fn">quickSort</span>(a, l, p-<span class="num">1</span>);
+        <span class="fn">quickSort</span>(a, p+<span class="num">1</span>, r);
+    }
+}
+<span class="cm">// NEM stabil | átlag O(n log n) | in-place</span>`
+  },
+  {
+    name: "3-SUM (D&C)", cat: 5,
+    desc: "Meghatározza, hogy létezik-e három elem, amelyek összege X. Bináris keresést alkalmaz.",
+    pseudo: `<span class="pseudo-fn">Algoritmus</span> <span class="pseudo-kw">3SUM</span>(A, N, x):
+  <span class="pseudo-fn">Rendezés</span>(A, N)
+  <span class="pseudo-kw">Minden</span> i = <span class="num">1</span>, N-<span class="num">2</span> <span class="pseudo-kw">végezd el:</span>
+    <span class="pseudo-kw">Minden</span> j = i+<span class="num">1</span>, N-<span class="num">1</span> <span class="pseudo-kw">végezd el:</span>
+      maradék <span class="pseudo-op">←</span> x - A[i] - A[j]
+      <span class="pseudo-kw">Ha</span> <span class="pseudo-fn">BinKeres</span>(A, j+<span class="num">1</span>, N, maradék) ≠ -<span class="num">1</span> <span class="pseudo-kw">akkor</span>
+        <span class="pseudo-kw">Vissza:</span> IGAZ
+      <span class="pseudo-kw">vége(ha)</span>
+    <span class="pseudo-kw">vége(minden)</span>
+  <span class="pseudo-kw">vége(minden)</span>
+  <span class="pseudo-kw">Vissza:</span> HAMIS
+<span class="pseudo-fn">Vége(algoritmus)</span>`,
+    cpp: `<span class="type">bool</span> <span class="fn">haromSUM</span>(<span class="type">int</span> a[], <span class="type">int</span> n, <span class="type">int</span> x) {
+    sort(a, a+n);
+    <span class="kw">for</span> (<span class="type">int</span> i=<span class="num">0</span>; i<n-<span class="num">2</span>; i++) {
+        <span class="type">int</span> bal=i+<span class="num">1</span>, jobb=n-<span class="num">1</span>;
+        <span class="kw">while</span> (bal < jobb) {
+            <span class="type">int</span> s = a[i]+a[bal]+a[jobb];
+            <span class="kw">if</span>      (s == x) <span class="kw">return</span> <span class="kw">true</span>;
+            <span class="kw">else if</span> (s < x)  bal++;
+            <span class="kw">else</span>             jobb--;
+        }
+    }
+    <span class="kw">return</span> <span class="kw">false</span>;
+}
+<span class="cm">// Bonyolultság: O(n²) rendezéssel</span>`
+  },
+];
+
+// ============================================================
+// WHEEL DRAWING
+// ============================================================
+const canvas = document.getElementById('wheel-canvas');
+const ctx = canvas.getContext('2d');
+const N = TOPICS.length;
+const SLICE = (2 * Math.PI) / N;
+
+// Darker variant for alternating
+function shadeColor(hex, percent) {
+  const num = parseInt(hex.replace('#',''), 16);
+  const r = Math.min(255, Math.max(0, (num >> 16) + percent));
+  const g = Math.min(255, Math.max(0, ((num >> 8) & 0xff) + percent));
+  const b = Math.min(255, Math.max(0, (num & 0xff) + percent));
+  return `rgb(${r},${g},${b})`;
+}
+
+let currentAngle = 0;
+
+function drawWheel(angle) {
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  const R = cx - 8;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let i = 0; i < N; i++) {
+    const startAngle = angle + i * SLICE;
+    const endAngle = startAngle + SLICE;
+    const topic = TOPICS[i];
+    const cat = CATEGORIES[topic.cat];
+    const color = (i % 2 === 0) ? cat.color : shadeColor(cat.color, -35);
+
+    // Slice
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, startAngle, endAngle);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = '#0d0d1a';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Text
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(startAngle + SLICE / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    
+    const name = topic.name;
+    const fontSize = name.length > 16 ? 9.5 : name.length > 12 ? 10.5 : 12;
+    ctx.font = `bold ${fontSize}px Nunito, sans-serif`;
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 3;
+    ctx.fillText(name, R - 14, 4);
+    ctx.restore();
+  }
+
+  // Outer ring
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, 2*Math.PI);
+  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Inner dark circle (hub background)
+  ctx.beginPath();
+  ctx.arc(cx, cy, 28, 0, 2*Math.PI);
+  ctx.fillStyle = '#0d0d1a';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+drawWheel(0);
+
+// ============================================================
+// SPINNING LOGIC
+// ============================================================
+let spinning = false;
+let historyList = [];
+let currentMode = 'pseudo';
+let selectedTopic = null;
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('btn-pseudo').classList.toggle('active', mode === 'pseudo');
+  document.getElementById('btn-cpp').classList.toggle('active', mode === 'cpp');
+}
+
+function spinWheel() {
+  if (spinning) return;
+  spinning = true;
+  document.getElementById('spin-btn').disabled = true;
+  document.getElementById('show-code-btn').style.display = 'none';
+  document.getElementById('result-placeholder').style.display = 'block';
+  document.getElementById('result-content').style.display = 'none';
+  document.getElementById('result-card').classList.remove('has-result');
+
+  const totalRotation = (5 + Math.random() * 5) * 2 * Math.PI + Math.random() * 2 * Math.PI;
+  const duration = 4000 + Math.random() * 1500;
+  const startAngle = currentAngle;
+  const startTime = performance.now();
+
+  function easeOut(t) {
+    return 1 - Math.pow(1 - t, 4);
+  }
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = easeOut(progress);
+    currentAngle = startAngle + totalRotation * eased;
+    drawWheel(currentAngle);
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      spinning = false;
+      document.getElementById('spin-btn').disabled = false;
+      showResult();
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+function showResult() {
+  // Pointer is at top = -Math.PI/2 from canvas center
+  // Wheel rotates, so determine which segment is at top
+  const normalizedAngle = (((-currentAngle - Math.PI/2) % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI);
+  const idx = Math.floor(normalizedAngle / SLICE) % N;
+  selectedTopic = TOPICS[idx];
+
+  const cat = CATEGORIES[selectedTopic.cat];
+
+  document.getElementById('result-placeholder').style.display = 'none';
+  document.getElementById('result-content').style.display = 'block';
+  document.getElementById('result-card').classList.add('has-result');
+
+  const catEl = document.getElementById('result-cat');
+  catEl.textContent = cat.name;
+  catEl.style.background = cat.color + '22';
+  catEl.style.color = cat.color;
+
+  document.getElementById('result-name').textContent = selectedTopic.name;
+  document.getElementById('result-desc').textContent = selectedTopic.desc;
+  document.getElementById('show-code-btn').style.display = 'block';
+
+  // History
+  historyList.unshift({ topic: selectedTopic, cat });
+  updateHistory();
+  spawnConfetti(cat.color);
+}
+
+function updateHistory() {
+  document.getElementById('history-section').style.display = 'block';
+  const list = document.getElementById('history-list');
+  list.innerHTML = historyList.slice(0, 10).map((h, i) => `
+    <div class="history-item" onclick="showTopicModal(${TOPICS.indexOf(h.topic)})" style="cursor:pointer">
+      <span class="history-dot" style="background:${h.cat.color}"></span>
+      <span class="history-num">${i+1}.</span>
+      <span>${h.topic.name}</span>
+    </div>
+  `).join('');
+}
+
+function spawnConfetti(color) {
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.width = (6 + Math.random() * 8) + 'px';
+      c.style.height = (6 + Math.random() * 8) + 'px';
+      c.style.background = [color, '#f7b731', '#ffffff', '#f72585'][Math.floor(Math.random()*4)];
+      c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      c.style.animationDuration = (2 + Math.random() * 2) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4000);
+    }, i * 60);
+  }
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+let activeTab = 'pseudo';
+
+function showModal() {
+  if (!selectedTopic) return;
+  showTopicModal(TOPICS.indexOf(selectedTopic));
+}
+
+function showTopicModal(idx) {
+  const topic = TOPICS[idx];
+  const cat = CATEGORIES[topic.cat];
+
+  const modalCat = document.getElementById('modal-cat');
+  modalCat.textContent = cat.name;
+  modalCat.style.color = cat.color;
+
+  document.getElementById('modal-title').textContent = topic.name;
+  document.getElementById('modal-desc').textContent = topic.desc;
+
+  activeTab = currentMode;
+  updateModalTab(topic);
+
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  // Store reference for tab switching
+  document.getElementById('modal-overlay').dataset.topicIdx = idx;
+}
+
+function updateModalTab(topic) {
+  document.getElementById('tab-pseudo').classList.toggle('active', activeTab === 'pseudo');
+  document.getElementById('tab-cpp').classList.toggle('active', activeTab === 'cpp');
+  document.getElementById('code-lang-label').textContent = activeTab === 'pseudo' ? 'Pszeudokód' : 'C++ kód';
+  document.getElementById('modal-code').innerHTML = activeTab === 'pseudo' ? topic.pseudo : topic.cpp;
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  const idx = parseInt(document.getElementById('modal-overlay').dataset.topicIdx);
+  updateModalTab(TOPICS[idx]);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function copyCode() {
+  const code = document.getElementById('modal-code').innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ Másolva!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 Másolás';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+// Keyboard ESC
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === ' ' && !spinning) { e.preventDefault(); spinWheel(); }
+});
+
+// ============================================================
+// LEGEND
+// ============================================================
+function buildLegend() {
+  const el = document.getElementById('legend-items');
+  el.innerHTML = CATEGORIES.map((cat, i) => {
+    const count = TOPICS.filter(t => t.cat === i).length;
+    return `<div class="legend-item" onclick="filterCategory(${i})">
+      <div class="legend-dot" style="background:${cat.color}"></div>
+      <span class="legend-label" style="color:${cat.color}">${cat.name}</span>
+      <span class="legend-count">${count}</span>
+    </div>`;
+  }).join('');
+}
+
+buildLegend();
+</script>
+</body>
+</html>
